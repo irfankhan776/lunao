@@ -5,9 +5,28 @@ import git, { type GitAuth, type PromiseFsClient } from 'isomorphic-git';
 import http from 'isomorphic-git/http/web';
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
+import { getGitHubAccessToken } from '~/lib/supabase-client';
 
-const lookupSavedPassword = (url: string) => {
+const lookupSavedPassword = async (url: string) => {
   const domain = url.split('/')[2];
+
+  // FIRST: Try to get OAuth token from Supabase (for github.com)
+  if (domain === 'github.com') {
+    try {
+      const oauthToken = await getGitHubAccessToken();
+      if (oauthToken) {
+        console.log('Using OAuth token for GitHub authentication');
+        return {
+          username: oauthToken,  // GitHub uses token as username
+          password: 'x-oauth-basic',  // Standard OAuth password
+        };
+      }
+    } catch (error) {
+      console.log('Failed to get OAuth token, falling back to saved credentials:', error);
+    }
+  }
+
+  // FALLBACK: Check cookies for manually saved credentials
   const gitCreds = Cookies.get(`git:${domain}`);
 
   if (!gitCreds) {
@@ -68,7 +87,7 @@ export function useGit() {
         'User-Agent': 'bolt.diy',
       };
 
-      const auth = lookupSavedPassword(url);
+      const auth = await lookupSavedPassword(url);
 
       if (auth) {
         headers.Authorization = `Basic ${Buffer.from(`${auth.username}:${auth.password}`).toString('base64')}`;
@@ -94,8 +113,8 @@ export function useGit() {
           onProgress: (event) => {
             console.log('Git clone progress:', event);
           },
-          onAuth: (baseUrl) => {
-            let auth = lookupSavedPassword(baseUrl);
+          onAuth: async (baseUrl) => {
+            let auth = await lookupSavedPassword(baseUrl);
 
             if (auth) {
               console.log('Using saved authentication for', baseUrl);

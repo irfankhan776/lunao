@@ -1,19 +1,31 @@
 import { useStore } from '@nanostores/react';
 import { ClientOnly } from 'remix-utils/client-only';
+import { useNavigate } from '@remix-run/react';
 import { chatStore } from '~/lib/stores/chat';
 import { authStore, signOut } from '~/lib/stores/auth';
 import { classNames } from '~/utils/classNames';
 import { HeaderActionButtons } from './HeaderActionButtons.client';
 import { ChatDescription } from '~/lib/persistence/ChatDescription.client';
 import { toast } from 'react-toastify';
+import { showLoading, hideLoading } from '~/lib/stores/loading';
 
 export function Header() {
   const chat = useStore(chatStore);
   const auth = useStore(authStore);
+  const navigate = useNavigate();
 
   const handleSignOut = async () => {
+    // Show loading screen with custom message
+    showLoading('Signing out...');
+
     await signOut();
     toast.success('Signed out successfully');
+
+    // Navigate to landing page after a short delay
+    setTimeout(() => {
+      navigate('/');
+      hideLoading();
+    }, 1000);
   };
 
   return (

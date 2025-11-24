@@ -15,6 +15,7 @@ import { X, Github, GitBranch } from 'lucide-react';
 // Import the new repository selector components
 import { GitHubRepositorySelector } from '~/components/@settings/tabs/github/components/GitHubRepositorySelector';
 import { GitLabRepositorySelector } from '~/components/@settings/tabs/gitlab/components/GitLabRepositorySelector';
+import { useGitHubConnection } from '~/lib/hooks';
 
 const IGNORE_PATTERNS = [
   'node_modules/**',
@@ -49,6 +50,7 @@ interface GitCloneButtonProps {
 
 export default function GitCloneButton({ importChat, className }: GitCloneButtonProps) {
   const { ready, gitClone } = useGit();
+  const { isConnected } = useGitHubConnection();
   const [loading, setLoading] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<'github' | 'gitlab' | null>(null);
@@ -123,22 +125,21 @@ export default function GitCloneButton({ importChat, className }: GitCloneButton
         const filesMessage: Message = {
           role: 'assistant',
           content: `Cloning the repo ${repoUrl} into ${workdir}
-${
-  skippedFiles.length > 0
-    ? `\nSkipped files (${skippedFiles.length}):
+${skippedFiles.length > 0
+              ? `\nSkipped files (${skippedFiles.length}):
 ${skippedFiles.map((f) => `- ${f}`).join('\n')}`
-    : ''
-}
+              : ''
+            }
 
 <boltArtifact id="imported-files" title="Git Cloned Files" type="bundled">
 ${fileContents
-  .map(
-    (file) =>
-      `<boltAction type="file" filePath="${file.path}">
+              .map(
+                (file) =>
+                  `<boltAction type="file" filePath="${file.path}">
 ${escapeBoltTags(file.content)}
 </boltAction>`,
-  )
-  .join('\n')}
+              )
+              .join('\n')}
 </boltArtifact>`,
           id: generateId(),
           createdAt: new Date(),
@@ -279,7 +280,36 @@ ${escapeBoltTags(file.content)}
             </div>
 
             <div className="p-6 max-h-[calc(90vh-140px)] overflow-y-auto">
-              <GitHubRepositorySelector onClone={handleClone} />
+              {!isConnected ? (
+                // Show connection prompt if not connected
+                <div className="text-center py-12 space-y-6">
+                  <div className="w-16 h-16 mx-auto rounded-full bg-blue-500/10 flex items-center justify-center">
+                    <Github className="w-8 h-8 text-blue-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-bolt-elements-textPrimary mb-2">
+                      Connect Your GitHub Account
+                    </h3>
+                    <p className="text-sm text-bolt-elements-textSecondary max-w-md mx-auto">
+                      To browse and clone your repositories, please connect your GitHub account first.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setIsDialogOpen(false);
+                      setSelectedProvider(null);
+                      // Navigate to settings GitHub tab
+                      window.location.href = '/chat?settings=github';
+                    }}
+                    className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+                  >
+                    Go to Settings
+                  </button>
+                </div>
+              ) : (
+                // Show repository selector if connected
+                <GitHubRepositorySelector onClone={handleClone} />
+              )}
             </div>
           </div>
         </div>

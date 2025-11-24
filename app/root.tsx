@@ -66,6 +66,7 @@ export const Head = createHead(() => (
 ));
 
 import { ToastContainer } from 'react-toastify';
+import { LoadingScreen } from './components/ui/LoadingScreen';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const theme = useStore(themeStore);
@@ -76,6 +77,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <LoadingScreen />
       <ClientOnly>{() => <DndProvider backend={HTML5Backend}>{children}</DndProvider>}</ClientOnly>
       <ToastContainer position="top-right" theme={theme} />
       <ScrollRestoration />

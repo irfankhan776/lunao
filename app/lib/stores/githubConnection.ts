@@ -3,6 +3,8 @@ import Cookies from 'js-cookie';
 import { logStore } from '~/lib/stores/logs';
 import { gitHubApiService } from '~/lib/services/githubApiService';
 import { calculateStatsSummary } from '~/utils/githubStats';
+import { githubOAuthService } from '~/lib/services/githubOAuthService';
+import { getGitHubAccessToken } from '~/lib/supabase-client';
 import type { GitHubConnection } from '~/types/GitHub';
 
 // Auto-connect using environment variable
@@ -45,6 +47,25 @@ function initializeConnection() {
 // Initialize on module load (client-side only)
 if (typeof window !== 'undefined') {
   initializeConnection();
+
+  // Also try to initialize from OAuth session
+  initializeFromOAuthSession().catch((error) => {
+    console.error('Failed to initialize from OAuth session:', error);
+  });
+}
+
+// Initialize connection from OAuth session
+async function initializeFromOAuthSession() {
+  try {
+    const token = await getGitHubAccessToken();
+
+    if (token && !githubConnectionAtom.get().user) {
+      // We have an OAuth token but no connection yet
+      await githubConnectionStore.connect(token, 'fine-grained');
+    }
+  } catch (error) {
+    console.error('Error initializing from OAuth session:', error);
+  }
 }
 
 // Computed store for checking if connected
@@ -68,7 +89,42 @@ export const githubConnectionStore = {
   // Get current connection
   get: () => githubConnectionAtom.get(),
 
-  // Connect to GitHub
+  // Connect to GitHub using OAuth
+  async connectWithOAuth(): Promise<void> {
+    try {
+      logStore.logInfo('Initiating GitHub OAuth connection', {
+        type: 'system',
+        message: 'Starting OAuth flow',
+      });
+
+      await githubOAuthService.signInWithGitHub();
+      // OAuth flow will redirect to GitHub, then back to callback
+      // The actual connection will be established in the callback handler
+    } catch (error) {
+      console.error('Failed to connect with OAuth:', error);
+      logStore.logError('GitHub OAuth failed', {
+        type: 'system',
+        message: error instanceof Error ? error.message : 'Unknown error',
+      });
+      throw error;
+    }
+  },
+
+  // Initialize connection from existing OAuth session
+  async initializeFromSession(): Promise<void> {
+    try {
+      const token = await getGitHubAccessToken();
+
+      if (token && !githubConnectionAtom.get().user) {
+        await this.connect(token, 'fine-grained');
+      }
+    } catch (error) {
+      console.error('Failed to initialize from session:', error);
+      throw error;
+    }
+  },
+
+  // Connect to GitHub with token
   async connect(token: string, tokenType: 'classic' | 'fine-grained' = 'classic'): Promise<void> {
     if (isGitHubConnecting.get()) {
       throw new Error('Connection already in progress');

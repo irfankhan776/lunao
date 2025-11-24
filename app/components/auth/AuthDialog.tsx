@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from '@remix-run/react';
 import { supabase } from '~/lib/supabase-client';
+import { LoadingScreen } from '~/components/ui/LoadingScreen';
+import { showLoading, hideLoading } from '~/lib/stores/loading';
 
 interface AuthDialogProps {
     isOpen: boolean;
@@ -71,15 +73,18 @@ export function AuthDialog({ isOpen, onClose, defaultMode = 'login' }: AuthDialo
 
                 if (error) throw error;
 
-                setSuccess('Welcome back! Redirecting to dashboard...');
+                // Show loading screen with custom message
+                showLoading('Preparing your workspace...');
+                setSuccess('Login successful! Redirecting...');
+
+                // Close dialog and navigate after showing loading screen
                 setTimeout(() => {
-                    navigate('/chat');
                     handleClose();
+                    navigate('/chat');
+                    // Hide loading after navigation (will be handled by chat route)
                 }, 1500);
             } else if (view === 'forgot_password') {
-                const { error } = await supabase.auth.resetPasswordForEmail(email, {
-                    redirectTo: window.location.origin + '/auth/callback?next=' + encodeURIComponent('/reset-password'),
-                });
+                const { error } = await supabase.auth.resetPasswordForEmail(email);
 
                 if (error) throw error;
 
