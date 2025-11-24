@@ -131,7 +131,7 @@ export const Menu = () => {
           if (chatId.get() === item.id) {
             // hard page navigation to clear the stores
             console.log('Navigating away from deleted chat');
-            window.location.pathname = '/';
+            window.location.pathname = '/chat';
           }
         })
         .catch((error) => {
@@ -196,7 +196,7 @@ export const Menu = () => {
       // Navigate if needed
       if (shouldNavigate) {
         console.log('Navigating away from deleted chat');
-        window.location.pathname = '/';
+        window.location.pathname = '/chat';
       }
     },
     [deleteChat, loadEntries, db],
@@ -337,26 +337,19 @@ export const Menu = () => {
           isSettingsOpen ? 'z-40' : 'z-sidebar',
         )}
       >
-        <div className="h-12 flex items-center justify-between px-4 border-b border-gray-100 dark:border-gray-800/50 bg-gray-50/50 dark:bg-gray-900/50 rounded-tr-2xl">
-          <div className="text-gray-900 dark:text-white font-medium"></div>
-          <div className="flex items-center gap-3">
-            <HelpButton onClick={() => window.open('https://stackblitz-labs.github.io/bolt.diy/', '_blank')} />
-            <span className="font-medium text-sm text-gray-900 dark:text-white truncate">
-              {profile?.username || 'Guest User'}
-            </span>
-            <div className="flex items-center justify-center w-[32px] h-[32px] overflow-hidden bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-500 rounded-full shrink-0">
-              {profile?.avatar ? (
-                <img
-                  src={profile.avatar}
-                  alt={profile?.username || 'User'}
-                  className="w-full h-full object-cover"
-                  loading="eager"
-                  decoding="sync"
-                />
-              ) : (
-                <div className="i-ph:user-fill text-lg" />
-              )}
-            </div>
+        <div className="h-12 flex items-center justify-end px-4 border-b border-gray-100 dark:border-gray-800/50 bg-gray-50/50 dark:bg-gray-900/50 rounded-tr-2xl">
+          <div className="flex items-center justify-center w-[32px] h-[32px] overflow-hidden bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-500 rounded-full shrink-0">
+            {profile?.avatar ? (
+              <img
+                src={profile.avatar}
+                alt={profile?.username || 'User'}
+                className="w-full h-full object-cover"
+                loading="eager"
+                decoding="sync"
+              />
+            ) : (
+              <div className="i-ph:user-fill text-lg" />
+            )}
           </div>
         </div>
         <CurrentDateTime />
@@ -364,7 +357,7 @@ export const Menu = () => {
           <div className="p-4 space-y-3">
             <div className="flex gap-2">
               <a
-                href="/"
+                href="/chat"
                 className="flex-1 flex gap-2 items-center bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-500/20 rounded-lg px-4 py-2 transition-colors"
               >
                 <span className="inline-block i-ph:plus-circle h-4 w-4" />

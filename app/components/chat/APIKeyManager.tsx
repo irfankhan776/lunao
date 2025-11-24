@@ -86,82 +86,80 @@ export const APIKeyManager: React.FC<APIKeyManagerProps> = ({ provider, apiKey, 
   };
 
   return (
-    <div className="flex items-center justify-between py-3 px-1">
-      <div className="flex items-center gap-2 flex-1">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-bolt-elements-textSecondary">{provider?.name} API Key:</span>
-          {!isEditing && (
-            <div className="flex items-center gap-2">
-              {apiKey ? (
-                <>
-                  <div className="i-ph:check-circle-fill text-green-500 w-4 h-4" />
-                  <span className="text-xs text-green-500">Set via UI</span>
-                </>
-              ) : isEnvKeySet ? (
-                <>
-                  <div className="i-ph:check-circle-fill text-green-500 w-4 h-4" />
-                  <span className="text-xs text-green-500">Set via environment variable</span>
-                </>
-              ) : (
-                <>
-                  <div className="i-ph:x-circle-fill text-red-500 w-4 h-4" />
-                  <span className="text-xs text-red-500">Not Set (Please set via UI or ENV_VAR)</span>
-                </>
-              )}
-            </div>
-          )}
-        </div>
+    <div className="flex flex-col gap-2 py-3 px-1">
+      {/* Status Row */}
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-medium text-bolt-elements-textSecondary">{provider?.name} API Key:</span>
+        {!isEditing && (
+          <div className="flex items-center gap-2">
+            {apiKey ? (
+              <>
+                <div className="i-ph:check-circle-fill text-green-500 w-4 h-4" />
+                <span className="text-xs text-green-500">Set via UI</span>
+              </>
+            ) : isEnvKeySet ? (
+              <>
+                <div className="i-ph:check-circle-fill text-green-500 w-4 h-4" />
+                <span className="text-xs text-green-500">Set via environment variable</span>
+              </>
+            ) : (
+              <>
+                <div className="i-ph:x-circle-fill text-red-500 w-4 h-4" />
+                <span className="text-xs text-red-500">Not Set (Please set via UI or ENV_VAR)</span>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      {/* Input and Buttons Row */}
+      <div className="flex items-center gap-2">
+        <input
+          type="password"
+          value={isEditing ? tempKey : apiKey}
+          placeholder="Enter API Key"
+          onChange={(e) => {
+            if (!isEditing) setIsEditing(true);
+            setTempKey(e.target.value);
+          }}
+          className="flex-1 max-w-[300px] px-3 py-1.5 text-sm rounded border border-bolt-elements-borderColor 
+                    bg-bolt-elements-prompt-background text-bolt-elements-textPrimary 
+                    focus:outline-none focus:ring-2 focus:ring-bolt-elements-focus"
+        />
         {isEditing ? (
-          <div className="flex items-center gap-2">
-            <input
-              type="password"
-              value={tempKey}
-              placeholder="Enter API Key"
-              onChange={(e) => setTempKey(e.target.value)}
-              className="w-[300px] px-3 py-1.5 text-sm rounded border border-bolt-elements-borderColor 
-                        bg-bolt-elements-prompt-background text-bolt-elements-textPrimary 
-                        focus:outline-none focus:ring-2 focus:ring-bolt-elements-focus"
-            />
+          <>
             <IconButton
               onClick={handleSave}
               title="Save API Key"
-              className="bg-green-500/10 hover:bg-green-500/20 text-green-500"
+              className="bg-green-500/30 hover:bg-green-500/40 border border-green-500/50"
+              style={{ color: '#000000' }}
             >
               <div className="i-ph:check w-4 h-4" />
             </IconButton>
             <IconButton
-              onClick={() => setIsEditing(false)}
+              onClick={() => {
+                setIsEditing(false);
+                setTempKey(apiKey);
+              }}
               title="Cancel"
-              className="bg-red-500/10 hover:bg-red-500/20 text-red-500"
+              className="bg-red-500/30 hover:bg-red-500/40 border border-red-500/50"
+              style={{ color: '#000000' }}
             >
               <div className="i-ph:x w-4 h-4" />
             </IconButton>
-          </div>
-        ) : (
-          <>
-            {
-              <IconButton
-                onClick={() => setIsEditing(true)}
-                title="Edit API Key"
-                className="bg-blue-500/10 hover:bg-blue-500/20 text-blue-500"
-              >
-                <div className="i-ph:pencil-simple w-4 h-4" />
-              </IconButton>
-            }
-            {provider?.getApiKeyLink && !apiKey && (
-              <IconButton
-                onClick={() => window.open(provider?.getApiKeyLink)}
-                title="Get API Key"
-                className="bg-purple-500/10 hover:bg-purple-500/20 text-purple-500 flex items-center gap-2"
-              >
-                <span className="text-xs whitespace-nowrap">{provider?.labelForGetApiKey || 'Get API Key'}</span>
-                <div className={`${provider?.icon || 'i-ph:key'} w-4 h-4`} />
-              </IconButton>
-            )}
           </>
+        ) : (
+          provider?.getApiKeyLink && (
+            <IconButton
+              onClick={() => window.open(provider?.getApiKeyLink)}
+              title="Get API Key"
+              className="bg-purple-500/30 hover:bg-purple-500/40 border border-purple-500/50 flex items-center gap-2 px-3"
+              style={{ color: '#000000' }}
+            >
+              <span className="text-xs whitespace-nowrap">{provider?.labelForGetApiKey || 'Get API Key'}</span>
+              <div className={`${provider?.icon || 'i-ph:key'} w-4 h-4`} />
+            </IconButton>
+          )
         )}
       </div>
     </div>

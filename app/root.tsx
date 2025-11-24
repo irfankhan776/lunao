@@ -65,6 +65,8 @@ export const Head = createHead(() => (
   </>
 ));
 
+import { ToastContainer } from 'react-toastify';
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const theme = useStore(themeStore);
 
@@ -75,6 +77,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <ClientOnly>{() => <DndProvider backend={HTML5Backend}>{children}</DndProvider>}</ClientOnly>
+      <ToastContainer position="top-right" theme={theme} />
       <ScrollRestoration />
       <Scripts />
     </>
@@ -87,6 +90,9 @@ export default function App() {
   const theme = useStore(themeStore);
 
   useEffect(() => {
+    // Initialize authentication
+    import('./lib/stores/auth').then(({ initAuth }) => initAuth());
+
     logStore.logSystem('Application initialized', {
       theme,
       platform: navigator.platform,
